@@ -69,11 +69,20 @@ namespace BasicMessageStore.Models.Users
 
         public async Task<bool> Login(string username, string password)
         {
-            var user = await GetByUsername(username);
-            if (user == null || String.IsNullOrWhiteSpace(password))
+            try
+            {
+                var user = await GetByUsername(username);
+                if (user == null || String.IsNullOrWhiteSpace(password))
+                    return false;
+                var result = _passwordHasher.VerifyHashedPassword(user, user.HashedPassword, password);
+                return result == PasswordVerificationResult.Success;
+            }
+            catch (MessageStoreException)
+            {
+                // Return false uniformly for both non-existent users and wrong passwords
+                // to prevent username enumeration
                 return false;
-            var result = _passwordHasher.VerifyHashedPassword(user, user.HashedPassword, password);
-            return result == PasswordVerificationResult.Success;
+            }
         }
 
         public async Task<User> GetByUsername(string username)
