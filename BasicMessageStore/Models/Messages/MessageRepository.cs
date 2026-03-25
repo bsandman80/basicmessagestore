@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using BasicMessageStore.Exceptions;
 using BasicMessageStore.Security;
@@ -66,6 +67,11 @@ namespace BasicMessageStore.Models.Messages
         public async Task<IEnumerable<Message>> GetAsync()
         {
             return await Context.Messages.ToListAsync();
+        }
+
+        public async Task<IEnumerable<Message>> GetByUserAsync(int userId)
+        {
+            return await Context.Messages.Where(m => m.CreatedBy != null && m.CreatedBy.Id == userId).ToListAsync();
         }
 
         public async Task<Message> GetByIdAsync(int id)

@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Rewrite;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
@@ -87,6 +88,20 @@ namespace BasicMessageStore
 
         public void Configure(IApplicationBuilder app, IHostingEnvironment env)
         {
+            if (!env.IsDevelopment())
+            {
+                // Add Strict-Transport-Security header for non-development environments
+                app.Use(async (context, next) =>
+                {
+                    context.Response.Headers.Add("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+                    await next();
+                });
+            }
+
+            // Redirect HTTP to HTTPS
+            var rewriteOptions = new RewriteOptions().AddRedirectToHttps();
+            app.UseRewriter(rewriteOptions);
+
             app.UseAuthentication();
             if (env.IsDevelopment())
             {
